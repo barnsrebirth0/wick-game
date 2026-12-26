@@ -18,7 +18,7 @@ crons = ["*/15 * * * *"]
 # Payouts only send real SOL when this is "true" AND the PAYOUT_KEY secret is set AND TOKEN_MINT is set.
 PAYOUTS_LIVE = "false"
 # The $WICK contract address (fill in after launch)
-TOKEN_MINT = ""
+TOKEN_MINT = "CdTFLYrnMkt9Mh5p97EHC6DXq12FzA15ZgN5TFqNpump"
 # Minimum $WICK a winner must hold to get paid
 MIN_HOLD = "1"
 # Share of the payout wallet's balance paid out each round (0.1 = 10%)
