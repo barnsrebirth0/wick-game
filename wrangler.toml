@@ -22,7 +22,7 @@ TOKEN_MINT = ""
 # Minimum $WICK a winner must hold to get paid
 MIN_HOLD = "1"
 # Share of the payout wallet's balance paid out each round (0.1 = 10%)
-POT_SHARE = "0.1"
+POT_SHARE = "0.25"
 
 [observability]
 enabled = true
