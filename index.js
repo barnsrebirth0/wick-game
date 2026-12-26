@@ -6,6 +6,7 @@
 // - Top 5 paid in SOL from the payout wallet at the end of each round
 //   (test mode until PAYOUTS_LIVE = "true", PAYOUT_KEY is set and TOKEN_MINT is set)
 
+const ROOM_NAME = "main2"; // bump to force a fresh game room after a deploy
 const WICK_MINT = "CdTFLYrnMkt9Mh5p97EHC6DXq12FzA15ZgN5TFqNpump"; // $WICK CA (TOKEN_MINT var overrides)
 const ROUND_MS = 15 * 60 * 1000;
 const START_POINTS = 1000;
@@ -63,14 +64,14 @@ function multFor(rowMid, colMidMs, nowMs, price, step) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    const id = env.ROOM.idFromName("main");
+    const id = env.ROOM.idFromName(ROOM_NAME);
     const room = env.ROOM.get(id);
     if (url.pathname === "/ws" || url.pathname === "/state" || url.pathname === "/health") return room.fetch(req);
     return new Response("Wick game server is running.", { headers: { "content-type": "text/plain" } });
   },
   async scheduled(event, env) {
     // wakes the room every 15 minutes so rounds close and payouts run even with nobody online
-    const room = env.ROOM.get(env.ROOM.idFromName("main"));
+    const room = env.ROOM.get(env.ROOM.idFromName(ROOM_NAME));
     await room.fetch("https://internal/tick");
   }
 };
@@ -319,7 +320,7 @@ export class GameRoom {
     await this.ready;
     const url = new URL(req.url);
     if (url.pathname === "/tick") { const rid = Math.floor(Date.now() / this.R); if (rid !== this.roundId) await this.closeRound(this.roundId, rid); return new Response("ok"); }
-    if (url.pathname === "/health") return Response.json({ ok: true, ver: "v3", price: this.price, online: this.online(), live: !!this.live(), step: this.step, envLive: this.env.PAYOUTS_LIVE || null, hasKey: !!this.env.PAYOUT_KEY, envMint: !!this.env.TOKEN_MINT, potShare: this.env.POT_SHARE || null });
+    if (url.pathname === "/health") return Response.json({ ok: true, ver: "v4", price: this.price, online: this.online(), live: !!this.live(), step: this.step, envLive: this.env.PAYOUTS_LIVE || null, hasKey: !!this.env.PAYOUT_KEY, envMint: !!this.env.TOKEN_MINT, potShare: this.env.POT_SHARE || null });
     if (url.pathname === "/state") return Response.json({ online: this.online(), roundEnd: (this.roundId + 1) * this.R, payouts: this.publicPayouts(), paidTotal: this.paidTotal });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const [client, server] = Object.values(new WebSocketPair());
