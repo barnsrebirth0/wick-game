@@ -319,7 +319,7 @@ export class GameRoom {
     await this.ready;
     const url = new URL(req.url);
     if (url.pathname === "/tick") { const rid = Math.floor(Date.now() / this.R); if (rid !== this.roundId) await this.closeRound(this.roundId, rid); return new Response("ok"); }
-    if (url.pathname === "/health") return Response.json({ ok: true, price: this.price, online: this.online(), live: !!this.live(), step: this.step });
+    if (url.pathname === "/health") return Response.json({ ok: true, ver: "v3", price: this.price, online: this.online(), live: !!this.live(), step: this.step, envLive: this.env.PAYOUTS_LIVE || null, hasKey: !!this.env.PAYOUT_KEY, envMint: !!this.env.TOKEN_MINT, potShare: this.env.POT_SHARE || null });
     if (url.pathname === "/state") return Response.json({ online: this.online(), roundEnd: (this.roundId + 1) * this.R, payouts: this.publicPayouts(), paidTotal: this.paidTotal });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const [client, server] = Object.values(new WebSocketPair());
