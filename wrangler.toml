@@ -16,7 +16,7 @@ crons = ["*/15 * * * *"]
 
 [vars]
 # Payouts only send real SOL when this is "true" AND the PAYOUT_KEY secret is set AND TOKEN_MINT is set.
-PAYOUTS_LIVE = "false"
+PAYOUTS_LIVE = "true"
 # The $WICK contract address (fill in after launch)
 TOKEN_MINT = "CdTFLYrnMkt9Mh5p97EHC6DXq12FzA15ZgN5TFqNpump"
 # Minimum $WICK a winner must hold to get paid

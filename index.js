@@ -1,4 +1,5 @@
 // Wick game server: one shared game room (Durable Object) for everyone.
+// Payouts switched on 26 Dec 2026.
 // - Live SOL price from Coinbase (WebSocket, REST fallback)
 // - 15-minute rounds, 1,000 free points each round
 // - Taps are checked here, never trusted from the browser
