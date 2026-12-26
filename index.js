@@ -5,6 +5,7 @@
 // - Top 5 paid in SOL from the payout wallet at the end of each round
 //   (test mode until PAYOUTS_LIVE = "true", PAYOUT_KEY is set and TOKEN_MINT is set)
 
+const WICK_MINT = "CdTFLYrnMkt9Mh5p97EHC6DXq12FzA15ZgN5TFqNpump"; // $WICK CA (TOKEN_MINT var overrides)
 const ROUND_MS = 15 * 60 * 1000;
 const START_POINTS = 1000;
 const STAKES = [10, 25, 50, 100];
@@ -217,7 +218,8 @@ export class GameRoom {
   }
 
   // ---------- payouts ----------
-  live() { return this.env.PAYOUTS_LIVE === "true" && this.env.PAYOUT_KEY && this.env.TOKEN_MINT; }
+  mint() { return this.env.TOKEN_MINT || WICK_MINT; }
+  live() { return this.env.PAYOUTS_LIVE === "true" && this.env.PAYOUT_KEY && this.mint(); }
   rpcUrls() { return (this.env.RPC_URL || "https://api.mainnet-beta.solana.com,https://solana-rpc.publicnode.com").split(","); }
   async rpc(method, params) {
     let last;
@@ -245,7 +247,7 @@ export class GameRoom {
     const r = await this.rpc("getBalance", [s.address, { commitment: "confirmed" }]); return r.value || 0;
   }
   async holds(wallet) {
-    const mint = this.env.TOKEN_MINT; if (!mint) return false;
+    const mint = this.mint(); if (!mint) return false;
     const r = await this.rpc("getTokenAccountsByOwner", [wallet, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }]);
     let total = 0; for (const a of r.value || []) total += +(a.account.data.parsed.info.tokenAmount.uiAmount || 0);
     return total >= +(this.env.MIN_HOLD || 1);
@@ -376,7 +378,7 @@ export class GameRoom {
       hist: this.hist, orbs: [...this.orbs].map(([col, rows]) => ({ col, rows })),
       bets: this.bets.filter(b => b.pid === pid).map(b => ({ id: b.id, col: b.col, row: b.row, m: b.m, stake: b.stake })),
       chat: this.chat.slice(-30), top: this.board(), online: this.online(), pot: this.potEstimate(),
-      payouts: this.publicPayouts(), paidTotal: this.paidTotal, live: !!this.live(), mint: this.env.TOKEN_MINT || ""
+      payouts: this.publicPayouts(), paidTotal: this.paidTotal, live: !!this.live(), mint: this.mint()
     }));
     this.sendBoard();
   }
